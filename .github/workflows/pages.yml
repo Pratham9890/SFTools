@@ -2,6 +2,7 @@ name: Pages (fork)
 
 # Publishes the web app of this fork to GitHub Pages at https://pratham9890.github.io/SFTools/.
 # index.html is copied to 404.html so reloading a path route (e.g. /coop/join) is served by the app.
+# The game data is bundled in under mirror/ (scripts/mirror-data.mjs).
 on:
     push:
         branches: [coop-planner-features]
@@ -29,25 +30,14 @@ jobs:
 
             -   run: npm ci
 
-            -   name: Create env.ts from env.prod.ts
-                run: cp src/env/env.prod.ts src/env/env.ts
-
-            # The live build comes with the owner's co-op server (repo variables COOP_URL and COOP_KEY).
-            # Forks without these variables build with no server; users enter their own in Settings.
-            -   name: Set the default co-op server
+            # Builds with the game data copied in (the upstream API refuses requests from other domains)
+            # and the owner's co-op server (repo variables COOP_URL and COOP_KEY); forks without them
+            # build with no server and users enter their own in Settings.
+            -   name: Build the web app
                 env:
                     COOP_URL: ${{ vars.COOP_URL }}
                     COOP_KEY: ${{ vars.COOP_KEY }}
-                run: |
-                    node -e "const fs=require('fs');const f='src/env/env.prod.ts';let s=fs.readFileSync(f,'utf8');s=s.replace(/url: '',/,'url: '+JSON.stringify(process.env.COOP_URL||'')+',').replace(/key: '',/,'key: '+JSON.stringify(process.env.COOP_KEY||'')+',');fs.writeFileSync(f,s);"
-
-            -   name: Build the web app
-                run: npx ng build --base-href /SFTools/
-
-            -   name: Add the 404 fallback and skip Jekyll
-                run: |
-                    cp dist/index.html dist/404.html
-                    touch dist/.nojekyll
+                run: node scripts/build-web.mjs /SFTools/
 
             -   uses: actions/upload-pages-artifact@v3
                 with:

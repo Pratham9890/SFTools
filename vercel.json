@@ -1,0 +1,16 @@
+{
+	"$schema": "https://openapi.vercel.sh/vercel.json",
+	"framework": null,
+	"installCommand": "npm ci",
+	"buildCommand": "node scripts/build-web.mjs /",
+	"outputDirectory": "dist",
+	"headers": [
+		{
+			"source": "/mirror/v1/(.*)",
+			"headers": [{"key": "Content-Type", "value": "application/json"}]
+		}
+	],
+	"rewrites": [
+		{"source": "/((?!mirror/).*)", "destination": "/index.html"}
+	]
+}

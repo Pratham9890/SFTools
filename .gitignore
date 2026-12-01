@@ -40,3 +40,6 @@ Thumbs.db
 
 .claude
 CLAUDE.md
+
+# Game data copied from the upstream API at build time (scripts/mirror-data.mjs)
+/.mirror
